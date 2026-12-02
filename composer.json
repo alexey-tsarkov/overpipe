@@ -1,0 +1,23 @@
+{
+    "$schema": "https://getcomposer.org/schema.json",
+    "name": "alexey-tsarkov/overpipe",
+    "description": "A PHP library for functional pipelining, null-safe transformations, and composable function chains.",
+    "type": "library",
+    "authors": [
+        {
+            "name": "Alexey Tsarkov"
+        }
+    ],
+    "license": "MIT",
+    "autoload": {
+        "psr-4": {
+            "AlexeyTsarkov\\Overpipe\\": "src/"
+        },
+        "files": [
+            "src/functions.php"
+        ]
+    },
+    "require": {
+        "php": ">=8.1"
+    }
+}
