@@ -6,6 +6,8 @@ namespace AlexeyTsarkov\Overpipe;
 
 /**
  * @template T
+ * @no-named-arguments
+ * @readonly
  */
 final class Value
 {
@@ -17,11 +19,11 @@ final class Value
     ) {}
 
     /**
-     * @template Return
-     *
-     * @param callable(T): Return $fn
-     *
-     * @return self<Return>
+     * @template R
+     * @param callable(T): R $fn
+     * @param-immediately-invoked-callable $fn
+     * @return self<R>
+     * @pure-unless-callable-is-impure $fn
      */
     public function pipe(callable $fn): self
     {

@@ -6,12 +6,13 @@ namespace AlexeyTsarkov\Overpipe;
 
 /**
  * @template T
+ * @no-named-arguments
+ * @readonly
  */
 final class Option
 {
     /**
      * @param ?T $x
-     *
      * @return ($x is null ? null : self<T>)
      */
     public static function wrap(mixed $x): ?self
@@ -31,11 +32,11 @@ final class Option
     ) {}
 
     /**
-     * @template Return
-     *
-     * @param callable(T): ?Return $fn
-     *
-     * @return ?self<Return>
+     * @template R
+     * @param callable(T): ?R $fn
+     * @param-immediately-invoked-callable $fn
+     * @return ?self<R>
+     * @pure-unless-callable-is-impure $fn
      */
     public function pipe(callable $fn): ?self
     {

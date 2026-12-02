@@ -7,10 +7,9 @@ namespace AlexeyTsarkov\Overpipe;
 /**
  * @template In
  * @template Out
- *
  * @param callable(mixed): mixed ...$funcs
- *
  * @return Pipe<In, Out>
+ * @no-named-arguments
  */
 function pipe(callable ...$funcs): Pipe
 {
@@ -19,10 +18,9 @@ function pipe(callable ...$funcs): Pipe
 
 /**
  * @template T
- *
  * @param T $x
- *
  * @return Value<T>
+ * @no-named-arguments
  */
 function value(mixed $x): Value
 {
@@ -31,10 +29,9 @@ function value(mixed $x): Value
 
 /**
  * @template T
- *
  * @param ?T $x
- *
  * @return ($x is null ? null : Option<T>)
+ * @no-named-arguments
  */
 function option(mixed $x): ?Option
 {
