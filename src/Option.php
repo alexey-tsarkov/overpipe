@@ -27,10 +27,8 @@ final class Option
      * @param T $return
      */
     public function __construct(
-        private(set) mixed $return,
-    ) {
-        \assert($return !== null);
-    }
+        public readonly mixed $return,
+    ) {}
 
     /**
      * @template Return

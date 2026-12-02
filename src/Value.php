@@ -13,7 +13,7 @@ final class Value
      * @param T $return
      */
     public function __construct(
-        private(set) mixed $return,
+        public readonly mixed $return,
     ) {}
 
     /**
