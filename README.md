@@ -2,7 +2,7 @@
 
 > A PHP library for functional pipelining, null-safe transformations, and composable function chains.
 
-`|>` is great for inline expressions. Overpipe solves what `|>` can't.
+PHP 8.1+. Zero dependencies.
 
 ---
 
@@ -13,8 +13,8 @@
 - [Quick Start](#quick-start)
 - [Components](#components)
   - [`Value`](#value)
-  - [`Pipe`](#pipe)
   - [`Option`](#option)
+  - [`Pipe`](#pipe)
 - [Overpipe vs `|>`](#overpipe-vs-)
 - [License](#license)
 
@@ -22,15 +22,21 @@
 
 ## What is it?
 
-**Overpipe** is a lightweight, zero-dependency PHP library that adds three things `|>` doesn't provide:
+**Overpipe** is a lightweight, zero-dependency PHP library that brings functional pipelining to PHP 8.1+.
 
-1. **Null-safe chaining** — `Option<T>` short-circuits on `null`
-2. **Reusable, first-class pipelines** — `Pipe<TIn, TOut>` objects you can store, pass, and compose
-3. **Generic type inference** — `@template` annotations for PHPStan/Psalm
+It provides three primitives that map directly to what `|>` does — but as first-class, composable objects:
+
+| Primitive | Maps to | Purpose |
+|-----------|---------|---------|
+| [`Value`](#value) | OOP-style `\|>` | Chain transformations on a single value |
+| [`Option`](#option) | Null-safe `\|>` | Short-circuit on `null` |
+| [`Pipe`](#pipe) | Composed / lazy `\|>` | Reusable, composable function chains |
 
 ---
 
 ## Installation
+
+Requires **PHP 8.1+**.
 
 ```bash
 composer require alexey-tsarkov/overpipe
@@ -41,21 +47,27 @@ composer require alexey-tsarkov/overpipe
 ## Quick Start
 
 ```php
-// Value — chain transformations
+<?php
+
+require __DIR__ . '/vendor/autoload.php';
+
+use function AlexeyTsarkov\Overpipe\{value, option, pipe};
+
+// Value — OOP-style |>
 $result = value(42)
     ->pipe(fn($x) => $x * 2)
     ->pipe(fn($x) => $x + 10)
     ->return;
 // 94
 
-// Option — null-safe chaining
+// Option — null-safe |>
 $user = getUser();
 $name = option($user)
     ?->pipe(fn($u) => $u->name)
-    ?->pipe(ucfisrt(...))
+    ?->pipe(strtoupper(...))
     ?->return;
 
-// Pipe — compose and reuse function chains
+// Pipe — composed, lazy |>
 $normalize = pipe(trim(...), strtolower(...));
 $email = $normalize('  ADMIN@Example.COM  ');
 ```
@@ -66,40 +78,25 @@ $email = $normalize('  ADMIN@Example.COM  ');
 
 ### `Value`
 
-A generic wrapper around a single value. Each `pipe()` call produces a **new** `Value<T>` with the transformed type.
+OOP-style `|>` — chain transformations on a single value.
 
 ```php
-value('hello')               // Value<string>
-    ->pipe(strlen(...))      // Value<int>
-    ->pipe(fn($n) => $n > 0) // Value<bool>
-    ->return;                // true
+value('hello')
+    ->pipe(strlen(...))
+    ->pipe(fn($n) => $n > 0)
+    ->return;
+// true
 ```
+
+Each `pipe()` produces a new `Value` with the transformed type. The `$return` property is `public readonly`.
 
 - **Immutable** — each `pipe()` returns a new instance
 - **Type-safe** — `@template` annotations for IDE/PHPStan support
-- **Read-only** — `$return` uses `private(set)`
-
-### `Pipe`
-
-A chain of callables that can be invoked as a single function. Supports composition via the constructor and `pipe()` method.
-
-```php
-$format = pipe(
-    fn($n) => $n * 2,
-    sprintf("Result: %d", ?),
-    strtoupper(...),
-);
-
-$format(21); // "RESULT: 42"
-```
-
-- **Reusable** — define once, call many times
-- **Composable** — nest `Pipe` objects inside other `Pipe` constructors
-- **First-class** — pass `Pipe` as an argument, store it, return it
+- **Read-only** — `public readonly` property
 
 ### `Option`
 
-A `Maybe` type that gracefully handles `null` in transformation chains.
+Null-safe `|>` — short-circuits on `null`.
 
 ```php
 option(getUser())
@@ -109,13 +106,37 @@ option(getUser())
 // If getUser() returns null → result is null. No crashes.
 ```
 
-If any callable returns `null`, the chain short-circuits and returns `null`.
+`Option::wrap($x)` returns `null` when `$x === null`. `pipe()` calls `wrap()` on the result, so any callable returning `null` terminates the chain.
+
+- **Null-aware** — `Option::wrap()` and `pipe()` both return `?self`
+- **Explicit null** — `null` can be passed through the chain intentionally
+- **Type-safe** — `@template` annotations for IDE/PHPStan support
+
+### `Pipe`
+
+Composed, lazy `|>` — reusable function chains.
+
+```php
+$format = pipe(
+    fn($n) => $n * 2,
+    fn($n) => sprintf("Result: %d", $n),
+    strtoupper(...)
+);
+
+$format(21); // "RESULT: 42"
+```
+
+`Pipe` is a first-class value: define once, call many times. It can be composed with other `Pipe` objects and extended with `pipe()`.
+
+- **Reusable** — define once, call many times with different arguments
+- **Composable** — nest `Pipe` objects inside other `Pipe` constructors
+- **First-class** — pass `Pipe` as an argument, store it, return it
 
 ---
 
 ## Overpipe vs `|>`
 
-PHP 8.4+ `|>` is excellent for inline chains:
+PHP 8.4+ shipped with the `|>` operator. It's excellent for inline chains:
 
 ```php
 $result = $input
@@ -124,29 +145,30 @@ $result = $input
     |> strlen(...);
 ```
 
-But `|>` has three hard limits. Here's what Overpipe adds:
+But `|>` is an **expression** — it can't be stored, composed, or made null-safe. Overpipe fills those gaps.
 
 ### 1. Null-safe chaining with `Option`
 
-`|>` has no null awareness. A `null` value propagates through the chain and likely causes a fatal error.
+`|>` has no null awareness. A `null` in the chain propagates and likely causes a fatal error.
 
 ```php
 // With |> — crashes if getUser() returns null
-$result = getUser() |> getPosts(...);
+$result = getUser()?->name |> strtoupper($0);
 
 // With Overpipe — graceful short-circuit
 $result = option(getUser())
-    ?->pipe(getPosts(...))
+    ?->pipe(fn($u) => $u->name)
+    ?->pipe(strtoupper(...))
     ?->return;
 ```
 
 ### 2. Reusable, first-class pipelines
 
-`|>` is an **expression** — you can't assign it to a variable.
+`|>` is an expression — you can't assign it to a variable.
 
 ```php
 // With |> — not possible
-$cleanInput = trim(...) |> strtolower(...); // ❌
+$cleanInput = fn($x) => strtolower(trim($x)); // not a pipeline, just a closure
 
 // With Overpipe — first-class value
 $cleanInput = pipe(trim(...), strtolower(...));
@@ -169,7 +191,7 @@ public function pipe(callable(T): Return): Value<Return>;
 
 ### 4. Composable pipeline fragments
 
-`Pipe` objects are first-class values. You can build small, testable fragments and compose them.
+`Pipe` objects are first-class values. Build small, testable fragments and compose them.
 
 ```php
 $authPipeline = pipe(
@@ -180,7 +202,7 @@ $authPipeline = pipe(
 
 $apiPipeline = pipe(
     parseRequest(...),
-    $authPipeline,        // ✅ reuse a named pipeline
+    $authPipeline,      // ✅ reuse a named pipeline
     executeQuery(...),
     formatResponse(...)
 );
