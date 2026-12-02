@@ -5,7 +5,8 @@
     "type": "library",
     "authors": [
         {
-            "name": "Alexey Tsarkov"
+            "name": "Alexey Tsarkov",
+            "email": "alex.tsarkov@gmail.com"
         }
     ],
     "license": "MIT",
