@@ -35,5 +35,5 @@ function value(mixed $x): Value
  */
 function option(mixed $x): ?Option
 {
-    return Option::wrap($x);
+    return Option::fromNullable($x);
 }

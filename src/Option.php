@@ -15,7 +15,7 @@ final class Option
      * @param ?T $x
      * @return ($x is null ? null : self<T>)
      */
-    public static function wrap(mixed $x): ?self
+    public static function fromNullable(mixed $x): ?self
     {
         if ($x === null) {
             return null;
@@ -40,6 +40,6 @@ final class Option
      */
     public function pipe(callable $fn): ?self
     {
-        return self::wrap($fn($this->return));
+        return self::fromNullable($fn($this->return));
     }
 }
