@@ -31,13 +31,13 @@ final class Pipe
      * @param In $x
      * @return Out
      */
-    public function __invoke(mixed $x): mixed
+    public function __invoke(mixed ...$args): mixed
     {
         foreach ($this->funcs as $fn) {
-            $x = $fn($x);
+            $args = [$fn(...$args)];
         }
 
-        return $x;
+        return \array_shift($array);
     }
 
     /**
