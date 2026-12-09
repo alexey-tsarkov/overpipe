@@ -28,7 +28,6 @@ find-unused-definitions = true
 find-unused-expressions = true
 analyze-dead-code = true
 memoize-properties = true
-allow-possibly-undefined-array-keys = false
 check-throws = true
 find-overly-wide-throw-types = true
 check-dead-catch = false
