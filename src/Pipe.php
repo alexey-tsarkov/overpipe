@@ -7,43 +7,55 @@ namespace AlexeyTsarkov\Overpipe;
 /**
  * @template In
  * @template Out
+ *
+ * @no-named-arguments
+ * @readonly
  */
 final class Pipe
 {
     /** @var list<callable(mixed): mixed> */
-    private array $funcs = [];
+    private readonly array $funcs;
 
     /**
+     * @param callable(In): mixed $first
+     * @param-later-invoked-callable $first
+     *
      * @param callable(mixed): mixed ...$funcs
+     * @param-later-invoked-callable $funcs
      */
-    public function __construct(callable ...$funcs)
+    public function __construct(callable $first, callable ...$funcs)
     {
+        $flat = $first instanceof self ? $first->funcs : [$first];
         foreach ($funcs as $fn) {
             if ($fn instanceof self) {
-                \array_push($this->funcs, ...$fn->funcs);
+                \array_push($flat, ...$fn->funcs);
             } else {
-                $this->funcs[] = $fn;
+                $flat[] = $fn;
             }
         }
+
+        $this->funcs = $flat;
     }
 
     /**
      * @param In $x
      * @return Out
      */
-    public function __invoke(mixed ...$args): mixed
+    public function __invoke(mixed $x): mixed
     {
         foreach ($this->funcs as $fn) {
-            $args = [$fn(...$args)];
+            $x = $fn($x);
         }
 
-        return \array_shift($array);
+        return $x;
     }
 
     /**
      * @template NewOut
      *
      * @param callable(Out): NewOut $fn
+     * @param-later-invoked-callable $fn
+     *
      * @return self<In, NewOut>
      */
     public function pipe(callable $fn): self
