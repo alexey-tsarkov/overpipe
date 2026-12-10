@@ -12,7 +12,7 @@ literal-separator = true
 
 [formatter]
 preset = "default"
-end-of-line = "auto"
+end-of-line = "lf"
 
 [linter]
 integrations = []
