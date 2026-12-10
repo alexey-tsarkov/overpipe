@@ -13,6 +13,8 @@ namespace AlexeyTsarkov\Overpipe;
 final class Option
 {
     /**
+     * Wraps a non-null value; returns null when the value is absent.
+     *
      * @param ?T $x
      * @return ($x is null ? null : self<T>)
      */
@@ -28,17 +30,19 @@ final class Option
     /**
      * @param T $return
      */
-    public function __construct(
+    private function __construct(
         public readonly mixed $return,
-    ) {}
+    ) {
+        \assert($return !== null);
+    }
 
     /**
-     * @template NewT
+     * @template R
      *
-     * @param callable(T): ?NewT $fn
+     * @param callable(T): ?R $fn
      * @param-immediately-invoked-callable $fn
      *
-     * @return ?self<NewT>
+     * @return ?self<R>
      *
      * @pure-unless-callable-is-impure $fn
      */

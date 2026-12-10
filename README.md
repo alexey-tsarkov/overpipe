@@ -106,10 +106,10 @@ option(getUser())
 // If getUser() returns null → result is null. No crashes.
 ```
 
-`Option::wrap($x)` returns `null` when `$x === null`. `pipe()` calls `wrap()` on the result, so any callable returning `null` terminates the chain.
+`Option::fromNullable($x)` returns `null` when `$x === null`. `pipe()` calls `fromNullable()` on the result, so any callable returning `null` terminates the chain.
 
-- **Null-aware** — `Option::wrap()` and `pipe()` both return `?self`
-- **Explicit null** — `null` can be passed through the chain intentionally
+- **Null-aware** — `Option::fromNullable()` and `pipe()` both return `?self`
+- **Non-null value** — an `Option` instance always wraps a non-null value; `null` is the absence of a value
 - **Type-safe** — `@template` annotations for IDE/PHPStan support
 
 ### `Pipe`

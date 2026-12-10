@@ -20,12 +20,12 @@ final class Value
     ) {}
 
     /**
-     * @template NewT
+     * @template R
      *
-     * @param callable(T): NewT $fn
+     * @param callable(T): R $fn
      * @param-immediately-invoked-callable $fn
      *
-     * @return self<NewT>
+     * @return self<R>
      *
      * @pure-unless-callable-is-impure $fn
      */
