@@ -136,7 +136,7 @@ $format(21); // "RESULT: 42"
 
 ## Overpipe vs `|>`
 
-PHP 8.4+ shipped with the `|>` operator. It's excellent for inline chains:
+PHP 8.5+ shipped with the `|>` operator. It's excellent for inline chains:
 
 ```php
 $result = $input
@@ -153,7 +153,7 @@ But `|>` is an **expression** — it can't be stored, composed, or made null-saf
 
 ```php
 // With |> — crashes if getUser() returns null
-$result = getUser()?->name |> strtoupper($0);
+$result = getUser()?->name |> strtoupper(...);
 
 // With Overpipe — graceful short-circuit
 $result = option(getUser())
@@ -181,11 +181,19 @@ $length2 = $cleanInput("  World  ");
 `|>` has no type system awareness. Overpipe uses `@template` annotations for full generic type inference.
 
 ```php
-/** @template T */
+/**
+ * @template T
+ * @param T $x
+ * @return Value<T>
+ */
 function value(mixed $x): Value;
 
-/** @template Return */
-public function pipe(callable(T): Return): Value<Return>;
+/**
+ * @template R
+ * @param callable(T): R $fn
+ * @return self<R>
+ */
+public function pipe(callable $fn): self;
 // PHPStan/Psalm understands the type flow through the entire chain
 ```
 
