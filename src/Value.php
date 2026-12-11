@@ -13,6 +13,15 @@ namespace AlexeyTsarkov\Overpipe;
 final class Value
 {
     /**
+     * @param T $x
+     * @return self<T>
+     */
+    public static function from(mixed $x): self
+    {
+        return new Value($x);
+    }
+
+    /**
      * @param T $return
      */
     public function __construct(

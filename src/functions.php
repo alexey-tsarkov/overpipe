@@ -33,7 +33,7 @@ function pipe(callable $first, callable ...$funcs): Pipe
  */
 function value(mixed $x): Value
 {
-    return new Value($x);
+    return Value::from($x);
 }
 
 /**
