@@ -30,10 +30,10 @@ final class Option
     /**
      * @param T $return
      */
-    private function __construct(
+    public function __construct(
         public readonly mixed $return,
     ) {
-        \assert($return !== null);
+        \assert($return !== null, 'Option cannot wrap null');
     }
 
     /**
