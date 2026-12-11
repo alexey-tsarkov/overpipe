@@ -5,22 +5,16 @@ declare(strict_types=1);
 namespace AlexeyTsarkov\Overpipe;
 
 /**
- * @template In
- * @template Out
- *
- * @param callable(In): mixed $first
- * @param-later-invoked-callable $first
- *
  * @param callable(mixed): mixed ...$funcs
  * @param-later-invoked-callable $funcs
  *
- * @return Pipe<In, Out>
+ * @return Pipe<mixed, mixed>
  *
  * @no-named-arguments
  */
-function pipe(callable $first, callable ...$funcs): Pipe
+function pipe(callable ...$funcs): Pipe
 {
-    return new Pipe($first, ...$funcs);
+    return new Pipe(...$funcs);
 }
 
 /**

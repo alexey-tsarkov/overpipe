@@ -17,21 +17,61 @@ final class Pipe
     private readonly array $funcs;
 
     /**
-     * @param callable(In): mixed $first
+     * @template A
+     *
+     * @return self<A, A>
+     */
+    public static function id(): self
+    {
+        return new self();
+    }
+
+    /**
+     * @template A
+     * @template B
+     *
+     * @param callable(A): B $fn
+     * @param-later-invoked-callable $fn
+     *
+     * @return self<A, B>
+     */
+    public static function from(callable $fn): self
+    {
+        return new self($fn);
+    }
+
+    /**
+     * @template A
+     * @template B
+     * @template C
+     *
+     * @param callable(A): B $first
      * @param-later-invoked-callable $first
      *
-     * @param callable(mixed): mixed ...$funcs
+     * @param callable(B): C $second
+     * @param-later-invoked-callable $second
+     *
+     * @return self<A, C>
+     */
+    public static function compose(callable $first, callable $second): self
+    {
+        return new self($first, $second);
+    }
+
+    /**
+     * @param (callable(mixed): mixed)|self<mixed, mixed> ...$funcs
      * @param-later-invoked-callable $funcs
      */
-    public function __construct(callable $first, callable ...$funcs)
+    public function __construct(callable ...$funcs)
     {
-        $flat = $first instanceof self ? $first->funcs : [$first];
+        $flat = [];
         foreach ($funcs as $fn) {
             if ($fn instanceof self) {
                 \array_push($flat, ...$fn->funcs);
-            } else {
-                $flat[] = $fn;
+                continue;
             }
+
+            $flat[] = $fn;
         }
 
         $this->funcs = $flat;
@@ -44,9 +84,11 @@ final class Pipe
     public function __invoke(mixed $x): mixed
     {
         foreach ($this->funcs as $fn) {
+            // @mago-expect analysis:mixed-assignment
             $x = $fn($x);
         }
 
+        // @mago-expect analysis:mixed-return-statement
         return $x;
     }
 
@@ -60,6 +102,6 @@ final class Pipe
      */
     public function pipe(callable $fn): self
     {
-        return new self($this, $fn);
+        return self::compose($this, $fn);
     }
 }
