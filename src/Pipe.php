@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace AlexeyTsarkov\Overpipe;
 
 /**
+ * A lazily evaluated, reusable pipeline of callables.
+ *
  * @template In
  * @template Out
  *
@@ -17,6 +19,8 @@ final class Pipe
     private readonly array $funcs;
 
     /**
+     * Creates an empty pipeline that returns its input unchanged.
+     *
      * @template A
      *
      * @return self<A, A>
@@ -27,6 +31,8 @@ final class Pipe
     }
 
     /**
+     * Creates a one-step pipeline from a single callable.
+     *
      * @template A
      * @template B
      *
@@ -41,6 +47,8 @@ final class Pipe
     }
 
     /**
+     * Composes two callables into a single pipeline.
+     *
      * @template A
      * @template B
      * @template C
@@ -59,6 +67,8 @@ final class Pipe
     }
 
     /**
+     * Creates a pipeline from the given callables, flattening nested pipes.
+     *
      * @param (callable(mixed): mixed)|self<mixed, mixed> ...$funcs
      * @param-later-invoked-callable $funcs
      */
@@ -78,6 +88,8 @@ final class Pipe
     }
 
     /**
+     * Passes the value through every callable in the pipeline.
+     *
      * @param In $x
      * @return Out
      */
@@ -93,6 +105,8 @@ final class Pipe
     }
 
     /**
+     * Returns a new pipeline with the callable appended.
+     *
      * @template NewOut
      *
      * @param callable(Out): NewOut $fn

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace AlexeyTsarkov\Overpipe;
 
 /**
+ * An immutable wrapper for a single value with chained transformations.
+ *
  * @template T
  *
  * @no-named-arguments
@@ -13,6 +15,8 @@ namespace AlexeyTsarkov\Overpipe;
 final class Value
 {
     /**
+     * Wraps the given value.
+     *
      * @param T $x
      * @return self<T>
      */
@@ -22,6 +26,8 @@ final class Value
     }
 
     /**
+     * Stores the wrapped value.
+     *
      * @param T $return
      */
     public function __construct(
@@ -29,6 +35,8 @@ final class Value
     ) {}
 
     /**
+     * Applies the callable to the wrapped value and returns a new wrapper.
+     *
      * @template R
      *
      * @param callable(T): R $fn

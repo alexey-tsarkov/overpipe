@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace AlexeyTsarkov\Overpipe;
 
 /**
+ * Creates a reusable pipeline from the given callables.
+ *
  * @param callable(mixed): mixed ...$funcs
  * @param-later-invoked-callable $funcs
  *
@@ -18,6 +20,8 @@ function pipe(callable ...$funcs): Pipe
 }
 
 /**
+ * Wraps a value for chained transformations.
+ *
  * @template T
  *
  * @param T $x
@@ -31,6 +35,8 @@ function value(mixed $x): Value
 }
 
 /**
+ * Wraps a nullable value, returning null for null input.
+ *
  * @template T
  *
  * @param ?T $x

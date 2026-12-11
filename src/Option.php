@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace AlexeyTsarkov\Overpipe;
 
 /**
+ * A null-safe wrapper that short-circuits on null.
+ *
  * @template T
  *
  * @no-named-arguments
@@ -28,6 +30,8 @@ final class Option
     }
 
     /**
+     * Stores a non-null value.
+     *
      * @param T $return
      */
     public function __construct(
@@ -37,6 +41,8 @@ final class Option
     }
 
     /**
+     * Applies the callable to the wrapped value; returns null when the result is null.
+     *
      * @template R
      *
      * @param callable(T): ?R $fn
