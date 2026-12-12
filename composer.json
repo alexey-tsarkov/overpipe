@@ -28,5 +28,9 @@
     },
     "require-dev": {
         "testo/testo": "*"
+    },
+    "scripts": {
+        "test": "vendor/bin/testo",
+        "test:unit": "vendor/bin/testo --suite=Unit"
     }
 }

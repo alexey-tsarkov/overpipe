@@ -3,7 +3,7 @@ php-version = "8.1.0"
 
 [source]
 workspace = "."
-paths = ["src/"]
+paths = ["src", "tests", "testo.php"]
 includes = ["vendor"]
 excludes = []
 
