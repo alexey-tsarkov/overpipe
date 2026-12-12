@@ -51,6 +51,8 @@ composer require alexey-tsarkov/overpipe
 
 require __DIR__ . '/vendor/autoload.php';
 
+use AlexeyTsarkov\Overpipe\Pipe;
+
 use function AlexeyTsarkov\Overpipe\{value, option, pipe};
 
 // Value — OOP-style |>
@@ -69,7 +71,11 @@ $name = option($user)
 
 // Pipe — composed, lazy |>
 $normalize = pipe(trim(...), strtolower(...));
-$email = $normalize('  ADMIN@Example.COM  ');
+$email = $normalize('  ADMIN@Example.COM  '); // "admin@example.com"
+
+// Typed factories — precise generic inference
+$length = Pipe::from(strlen(...)); // Pipe<string, int>
+$length('hello'); // 5
 ```
 
 ---
@@ -131,6 +137,23 @@ $format(21); // "RESULT: 42"
 - **Reusable** — define once, call many times with different arguments
 - **Composable** — nest `Pipe` objects inside other `Pipe` constructors
 - **First-class** — pass `Pipe` as an argument, store it, return it
+- **Typed** — use `Pipe::id()`, `Pipe::from()`, and `Pipe::compose()` for precise generic inference
+
+| Factory | Resulting type |
+|---------|----------------|
+| `Pipe::id()` | `Pipe<T, T>` |
+| `Pipe::from($fn)` | `Pipe<A, B>` |
+| `Pipe::compose($f, $g)` | `Pipe<A, C>` |
+| `pipe(...$fns)` | `Pipe<mixed, mixed>` |
+
+`pipe()` accepts zero or more callables, so `pipe()` creates an identity pipeline. Because heterogeneous variadic chains cannot be expressed in PHPDoc, `pipe()` is intentionally typed as `Pipe<mixed, mixed>`; the factories above preserve types instead. `->pipe()` keeps the input type and updates only the output type:
+
+```php
+$isLong = Pipe::from(strlen(...))
+    ->pipe(fn($n) => $n > 3); // Pipe<string, bool>
+
+$isLong('hello'); // true
+```
 
 ---
 
@@ -178,7 +201,7 @@ $length2 = $cleanInput("  World  ");
 
 ### 3. Generic type inference
 
-`|>` has no type system awareness. Overpipe uses `@template` annotations for full generic type inference.
+`|>` has no type system awareness. Overpipe uses `@template` annotations for generic type inference.
 
 ```php
 /**
@@ -194,8 +217,28 @@ function value(mixed $x): Value;
  * @return self<R>
  */
 public function pipe(callable $fn): self;
+
+/**
+ * @template A
+ * @template B
+ * @param callable(A): B $fn
+ * @return self<A, B>
+ */
+public static function from(callable $fn): self;
+
+/**
+ * @template A
+ * @template B
+ * @template C
+ * @param callable(A): B $first
+ * @param callable(B): C $second
+ * @return self<A, C>
+ */
+public static function compose(callable $first, callable $second): self;
 // PHPStan/Psalm understands the type flow through the entire chain
 ```
+
+Typed factories preserve the flow: `Pipe::from(strlen(...))` is `Pipe<string, int>`, and `->pipe()` changes only the output type. Dynamic chains built with `pipe()` stay `Pipe<mixed, mixed>` by design.
 
 ### 4. Composable pipeline fragments
 
