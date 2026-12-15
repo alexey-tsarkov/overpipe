@@ -27,9 +27,13 @@
         "php": ">=8.1"
     },
     "require-dev": {
-        "testo/testo": "0.7.1"
+        "testo/testo": "0.7.1",
+        "carthage-software/mago": "^1.66"
     },
     "scripts": {
+        "analyze": "vendor/bin/mago analyze",
+        "format": "vendor/bin/mago format",
+        "lint": "vendor/bin/mago lint",
         "test": "vendor/bin/testo",
         "test:unit": "vendor/bin/testo --suite=Unit"
     }
