@@ -1,0 +1,16 @@
+{
+	"name": "PHP",
+	"image": "mcr.microsoft.com/devcontainers/php:8.1-bookworm",
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "editorconfig.editorconfig",
+                "phpantom.phpantom"
+            ]
+        }
+    },
+    "remoteEnv": {
+        "XDEBUG_MODE": "off"
+    },
+    "remoteUser": "vscode"
+}
